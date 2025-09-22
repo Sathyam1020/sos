@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, Copy, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 interface CreateTripModalProps {
   isOpen: boolean;
@@ -14,8 +14,13 @@ interface CreateTripModalProps {
 
 export const CreateTripModal = ({ isOpen, onClose, tripId }: CreateTripModalProps) => {
   const [copied, setCopied] = useState(false);
-  
-  const participantUrl = `${window.location.origin}/trip/${tripId}/participant`;
+  const [participantUrl, setParticipantUrl] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setParticipantUrl(`${window.location.origin}/trip/${tripId}/participant`);
+    }
+  }, [tripId]);
 
   const copyToClipboard = async () => {
     try {
@@ -50,12 +55,12 @@ export const CreateTripModal = ({ isOpen, onClose, tripId }: CreateTripModalProp
                   <X className="w-4 h-4" />
                 </Button>
               </div>
-              
+
               <div className="space-y-2">
                 <p className="text-sm text-muted-foreground">Trip ID:</p>
                 <p className="font-mono text-sm bg-muted p-2 rounded">{tripId}</p>
               </div>
-              
+
               <div className="space-y-2">
                 <p className="text-sm text-muted-foreground">Share this link with the participant:</p>
                 <div className="flex gap-2">
@@ -78,7 +83,7 @@ export const CreateTripModal = ({ isOpen, onClose, tripId }: CreateTripModalProp
                   </Button>
                 </div>
               </div>
-              
+
               {copied && (
                 <motion.p
                   initial={{ opacity: 0, y: -10 }}
