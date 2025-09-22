@@ -19,13 +19,43 @@ export default function ParticipantPage() {
   const [error, setError] = useState<string | null>(null);
   const [locationPermission, setLocationPermission] = useState<boolean | null>(null);
   const [lastUpdate, setLastUpdate] = useState<number | null>(null);
+  const [isNewTrip, setIsNewTrip] = useState(false);
 
   const trackingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
+    const startLocationTracking = () => {
+      if (trackingIntervalRef.current) {
+        clearInterval(trackingIntervalRef.current);
+      }
+
+      const trackLocation = async () => {
+        try {
+          const position = await getCurrentPosition();
+          addLocationToTrip(tripId, position);
+          setLastUpdate(Date.now());
+          setError(null);
+        } catch (err) {
+          console.error('Failed to get location:', err);
+          setError('Failed to get location. Please check your GPS settings.');
+        }
+      };
+
+      // Track immediately
+      trackLocation();
+
+      // Then track every 10 seconds
+      trackingIntervalRef.current = setInterval(trackLocation, 10000);
+    };
+
     const loadTrip = () => {
       const tripData = getTrip(tripId);
       setTrip(tripData);
+
+      // Check if this is a newly created trip (just created from shared link)
+      if (tripData && tripData.createdAt > Date.now() - 5000) {
+        setIsNewTrip(true);
+      }
 
       if (tripData?.status === 'active') {
         setIsTracking(true);
@@ -176,6 +206,25 @@ export default function ParticipantPage() {
             {trip.status === 'finished' && 'Trip Completed'}
           </Badge>
         </motion.div>
+
+        {/* New Trip from Shared Link Notification */}
+        <AnimatePresence>
+          {isNewTrip && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="mb-4"
+            >
+              <Card className="p-3 bg-blue-50 border-blue-200">
+                <p className="text-blue-700 text-sm text-center">
+                  <MapPin className="w-4 h-4 inline mr-1" />
+                  You&apos;ve joined a new trip! You can start tracking your location when ready.
+                </p>
+              </Card>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Error Message */}
         <AnimatePresence>

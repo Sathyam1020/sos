@@ -32,9 +32,8 @@ export default function TripAdminPage() {
       const tripData = getTrip(tripId);
       setTrip(tripData);
 
-      if (!tripData) {
-        router.push('/');
-      }
+      // Trip will always exist now due to auto-creation in getTrip
+      // No need to redirect to home
     };
 
     loadTrip();
@@ -42,7 +41,7 @@ export default function TripAdminPage() {
     // Refresh every 5 seconds to get latest data
     const interval = setInterval(loadTrip, 5000);
     return () => clearInterval(interval);
-  }, [tripId, router]);
+  }, [tripId]);
 
   useEffect(() => {
     if (message) {

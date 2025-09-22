@@ -28,7 +28,25 @@ export const getTrips = (): Trip[] => {
 
 export const getTrip = (tripId: string): Trip | null => {
   const trips = getTrips();
-  return trips.find(trip => trip.id === tripId) || null;
+  const trip = trips.find(trip => trip.id === tripId);
+  
+  // If trip not found in localStorage, check if we can create a basic trip for sharing
+  if (!trip) {
+    // Create a basic trip structure that can be used for new participants
+    const basicTrip: Trip = {
+      id: tripId,
+      status: 'not-started',
+      locations: [],
+      sosEvents: [],
+      createdAt: Date.now()
+    };
+    
+    // Save it to localStorage for this device
+    saveTrip(basicTrip);
+    return basicTrip;
+  }
+  
+  return trip;
 };
 
 export const saveTrip = (trip: Trip): void => {
